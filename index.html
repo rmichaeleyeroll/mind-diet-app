@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIND Diet</title>
+<meta name="description" content="A simple MIND diet tracker with recipes, swaps and a pantry list. Set your own allergies and dislikes. Everything stays on your phone.">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MIND Diet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" aria-live="polite">
+  <p class="loading">Loading…</p>
+</main>
+<nav id="nav" class="nav" hidden>
+  <a href="#today" data-view="today"><span aria-hidden="true">✓</span>Today</a>
+  <a href="#recipes" data-view="recipes"><span aria-hidden="true">🍽</span>Recipes</a>
+  <a href="#swaps" data-view="swaps"><span aria-hidden="true">⇄</span>Swaps</a>
+  <a href="#pantry" data-view="pantry"><span aria-hidden="true">🛒</span>Shopping</a>
+  <a href="#more" data-view="more"><span aria-hidden="true">☰</span>More</a>
+</nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p class="loading">This app needs JavaScript turned on.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
