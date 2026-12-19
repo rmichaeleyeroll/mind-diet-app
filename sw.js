@@ -1,6 +1,6 @@
 // Keeps the app working offline. Shows the saved copy straight away and
 // quietly fetches any update for next time. Bump VERSION when files change.
-var VERSION = 'mind-v2';
+var VERSION = 'mind-v3';
 var FILES = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
