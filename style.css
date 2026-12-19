@@ -96,7 +96,7 @@ button { cursor: pointer; }
 .wk { display: flex; align-items: center; gap: 10px; margin: 8px 0 0 50px; font-size: 14px; color: var(--muted); }
 .wk .bar { flex: 1; height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; }
 .wk .bar i { display: block; height: 100%; background: var(--leaf); border-radius: 4px; }
-@media (prefers-color-scheme: dark) { .wk .bar i { background: #6fbf7c; } }
+.chip[aria-pressed="true"]::before { content: "✓"; }
 .row.limit .wk .bar i { background: var(--berry); }
 .row.over .wk .bar i { background: var(--tomato); }
 .pts { font-weight: 700; color: var(--ink); white-space: nowrap; }
@@ -210,4 +210,15 @@ textarea { min-height: 110px; font-size: 14px; font-family: ui-monospace, monosp
 
 @media (prefers-reduced-motion: no-preference) {
   .meter i, .wk .bar i { transition: width .25s ease; }
+}
+
+/* Dark mode: brighter green so selected items stand out */
+@media (prefers-color-scheme: dark) {
+  .wk .bar i { background: #6fbf7c; }
+  .chip[aria-pressed="true"] { background: #7fd08c; color: #0e1511; border-color: #7fd08c; font-weight: 650; }
+  .radio input, .switch input, .check input { accent-color: #7fd08c; }
+  .btn { background: #7fd08c; border-color: #7fd08c; color: #0e1511; }
+  .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
+  .btn.danger { background: var(--card); color: var(--tomato); border-color: var(--tomato); }
+  .stepper button.plus { background: #7fd08c; border-color: #7fd08c; color: #0e1511; }
 }

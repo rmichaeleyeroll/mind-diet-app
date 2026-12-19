@@ -26,6 +26,19 @@
     } catch (e) { storageOk = false; return blank(); }
   }
   var S = load();
+  // Honey and avocado used to be tick boxes. Keep them for anyone who ticked them, as typed allergies.
+  (function migrate() {
+    var p = S.profile, moved = { honey: 'Honey', avocado: 'Avocado' }, changed = false;
+    if (!p || !p.allergies) return;
+    p.allergies = p.allergies.filter(function (id) {
+      if (!moved[id]) return true;
+      if (p.custom.map(function (x) { return x.toLowerCase(); }).indexOf(id) < 0) p.custom.push(moved[id]);
+      changed = true;
+      return false;
+    });
+    if (p.easing !== undefined) { delete p.easing; delete p.easingStart; changed = true; }
+    if (changed) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  })();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; }
     catch (e) { storageOk = false; toast('Couldn\'t save on this phone. Is private browsing on?'); }
@@ -111,21 +124,6 @@
     });
     return { tot: tot, pts: pts, score: score, any: any };
   }
-  function easingWeek() {
-    var p = S.profile;
-    if (!p.easing || !p.easingStart) return -1;
-    var w = Math.floor((today() - fromKey(p.easingStart)) / (7 * 864e5));
-    return w < 0 ? 0 : w;
-  }
-  function targetText(g) {
-    var w = easingWeek();
-    if (w >= 0 && w < 4) {
-      if (g.id === 'grains') return 'Easing in: ' + (w < 2 ? '1' : '2') + ' a day for now, then 3';
-      if (g.id === 'beans' && w < 2) return 'Easing in: 2 a week for now, then 4';
-    }
-    return g.text;
-  }
-
   // ---------- Toast ----------
   var toastTimer;
   function toast(msg, undo) {
@@ -163,13 +161,6 @@
     h += '<div class="datebar"><button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">‹</button>' +
       '<strong>' + (isToday ? 'Today' : esc(fmt(d, { weekday: 'long', day: 'numeric', month: 'short' }))) + '</strong>' +
       '<button class="iconbtn" data-act="day" data-n="1" aria-label="Next day"' + (isToday ? ' disabled' : '') + '>›</button></div>';
-
-    var ew = easingWeek();
-    if (ew >= 0 && ew < 4) {
-      h += '<div class="note"><b>Easing in from low-carb, week ' + (ew + 1) + ' of 4</b>' +
-        'Bring grains and beans back slowly and keep an eye on the scale. Weeks 1 and 2: 1 grain serve a day and 2 bean serves a week. ' +
-        'Weeks 3 and 4: 2 grain serves a day. After that, aim for the full MIND amounts. You can turn this off in Settings.</div>';
-    }
 
     if (!storageOk) h += '<div class="note"><b>Not saving</b>This browser isn\'t letting the app save. Turn off private browsing, or add the app to your home screen.</div>';
 
@@ -209,7 +200,7 @@
       h += '<div class="wk"><span class="pts">' + (on ? '1 point' : '0 points') + '</span></div></li>';
       return h;
     }
-    h += '<div class="top"><span class="ic" aria-hidden="true">' + g.icon + '</span><div class="name"><b>' + g.name + '</b><span>' + esc(targetText(g)) + '</span><br>' +
+    h += '<div class="top"><span class="ic" aria-hidden="true">' + g.icon + '</span><div class="name"><b>' + g.name + '</b><span>' + esc(g.text) + '</span><br>' +
       '<button type="button" class="info" data-act="info" data-id="' + g.id + '">What\'s a serve?</button></div>' +
       '<div class="stepper"><button type="button" data-act="step" data-id="' + g.id + '" data-n="-1" aria-label="Remove one ' + g.name + '"' + (n ? '' : ' disabled') + '>−</button>' +
       '<output aria-label="' + g.name + ' today">' + n + '</output>' +
@@ -350,13 +341,11 @@
       MIND.allergens.map(function (a) {
         return '<button type="button" class="chip" data-act="allergy" data-id="' + a.id + '" aria-pressed="' + (p.allergies.indexOf(a.id) >= 0) + '">' + a.name + '</button>';
       }).join('') + '</div></div>';
-    h += listField('custom', 'Other allergies', 'Type a food and tap Add, e.g. kiwi or celery.', p.custom);
-    h += listField('dislikes', 'Foods you don\'t like', 'These are hidden too, e.g. olives or capers.', p.dislikes);
+    h += listField('custom', 'Other allergies', 'Type a food and tap Add, e.g. honey or kiwi.', p.custom);
+    h += listField('dislikes', 'Foods you don\'t like', 'These are hidden too, e.g. olives or capers. You can remove them later.', p.dislikes);
     h += '<div class="field"><span class="label">Do you drink wine?</span>' +
       '<label class="radio"><input type="radio" name="wine" value="yes"' + (p.wine ? ' checked' : '') + '> Yes, sometimes</label>' +
       '<label class="radio"><input type="radio" name="wine" value="no"' + (!p.wine ? ' checked' : '') + '> No. Leave wine out of my score</label></div>';
-    h += '<div class="field"><span class="label">Coming off a low-carb diet?</span>' +
-      '<label class="radio"><input type="checkbox" id="easing"' + (p.easing ? ' checked' : '') + '> Yes, ease me back into grains and beans over 4 weeks</label></div>';
     h += '<div class="btns"><button type="submit" class="btn wide">' + (first ? 'Start' : 'Save') + '</button></div>';
     h += '</form>';
     if (!first) h += '<div class="btns" style="margin-top:28px"><button type="button" class="btn danger" data-act="reset">' + (ui.resetArmed ? 'Tap again to delete everything' : 'Delete all my data') + '</button></div>';
@@ -407,7 +396,7 @@
     return NAV[r] ? r : 'today';
   }
   function freshDraft() {
-    var p = S.profile || { name: '', allergies: [], custom: [], dislikes: [], wine: true, easing: false };
+    var p = S.profile || { name: '', allergies: [], custom: [], dislikes: [], wine: true };
     return JSON.parse(JSON.stringify(p));
   }
 
@@ -473,8 +462,6 @@
     if (n) d.name = n.value.trim();
     var w = document.querySelector('input[name=wine]:checked');
     if (w) d.wine = w.value === 'yes';
-    var e = $('easing');
-    if (e) d.easing = e.checked;
   }
   function addTerm(list) {
     var input = $('add-' + list);
@@ -584,8 +571,6 @@
     var d = ui.draft;
     if (!d.name) { toast('Please type your first name.'); var n = $('name'); if (n) n.focus(); return; }
     var first = !S.profile;
-    if (d.easing && !(S.profile && S.profile.easing)) d.easingStart = dkey(today());
-    if (!d.easing) delete d.easingStart;
     S.profile = d;
     ui.draft = null;
     save();
