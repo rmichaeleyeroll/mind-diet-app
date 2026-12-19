@@ -301,6 +301,7 @@
     h += '<ul class="menu">' +
       '<li><a href="#learn">Why the MIND diet works</a></li>' +
       '<li><a href="#settings">My allergies and settings</a></li>' +
+      '<li><a href="air-fryer/">Air fryer recipes and batch cooking</a></li>' +
       '<li><a href="#share">Share the app or add it to your home screen</a></li>' +
       '<li><a href="#backup">Back up or move to a new phone</a></li>' +
       '</ul>';

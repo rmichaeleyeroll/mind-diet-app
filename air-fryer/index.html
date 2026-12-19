@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIND Air Fryer Kitchen</title>
+<meta name="description" content="Easy, brain-healthy MIND diet recipes for the air fryer, with batch cooking plans, step-by-step cook mode and timers. Set your own allergies. Everything stays on your device.">
+<meta name="theme-color" content="#a8472a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Air Fryer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="timerbar" class="timerbar" role="status" hidden></div>
+<main id="app" aria-live="polite">
+  <p class="loading">Loading…</p>
+</main>
+<nav id="nav" class="nav" hidden>
+  <a href="#recipes" data-view="recipes"><span aria-hidden="true">🍽</span>Recipes</a>
+  <a href="#batch" data-view="batch"><span aria-hidden="true">📦</span>Batch</a>
+  <a href="#shop" data-view="shop"><span aria-hidden="true">🛒</span>Shopping</a>
+  <a href="#basics" data-view="basics"><span aria-hidden="true">💡</span>Basics</a>
+  <a href="#more" data-view="more"><span aria-hidden="true">☰</span>More</a>
+</nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p class="loading">This app needs JavaScript turned on.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

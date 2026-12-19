@@ -1,6 +1,6 @@
 // Keeps the app working offline. Shows the saved copy straight away and
 // quietly fetches any update for next time. Bump VERSION when files change.
-var VERSION = 'mind-v3';
+var VERSION = 'mind-v4';
 var FILES = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -8,12 +8,14 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf('mind-') === 0 && k !== VERSION; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  var url = new URL(req.url);
+  // The air fryer app in /air-fryer/ has its own service worker.
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.indexOf('/air-fryer/') >= 0) return;
   e.respondWith(caches.open(VERSION).then(function (c) {
     return c.match(req, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(req).then(function (res) {
