@@ -10,4 +10,4 @@ General information only, not medical advice.
 
 ## Air fryer companion
 
-`air-fryer/` is a separate, simpler app: MIND diet recipes for the air fryer, batch cooking plans, a step-by-step cook mode with timers, and air fryer basics. Open it at https://rmichaeleyeroll.github.io/mind-diet-app/air-fryer/. Content is in `air-fryer/data.js`. It has its own service worker: bump `VERSION` in `air-fryer/sw.js` when its files change.
+The air fryer app lives in its own repository, rmichaeleyeroll/mind-air-fryer, at https://rmichaeleyeroll.github.io/mind-air-fryer/, so phones install it as a separate app. `air-fryer/` here only redirects old links and removes the old service worker.
